@@ -2,6 +2,7 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const scoreDisplay = document.getElementById("score");
 const bestScoreDisplay = document.getElementById("best-score");
+const levelDisplay = document.getElementById("level");
 const overlay = document.getElementById("overlay");
 const overlayLabel = document.getElementById("overlay-label");
 const overlayTitle = document.getElementById("overlay-title");
@@ -10,13 +11,17 @@ const pauseButton = document.getElementById("pause-button");
 
 const gridSize = 20;
 const tileCount = canvas.width / gridSize;
-const tickRate = 85;
+const levelTargets = [5, 5];
+const levelTickRates = [85, 65];
 
 let snake;
 let food;
 let direction;
 let queuedDirection;
 let score;
+let level = 1;
+let foodsEaten = 0;
+let pendingLevel = false;
 let bestScore = Number(localStorage.getItem("neonSnakeBest")) || 0;
 let timer;
 let isRunning = false;
@@ -38,7 +43,7 @@ function placeFood() {
   } while (snake.some((segment) => segment.x === food.x && segment.y === food.y));
 }
 
-function resetGame() {
+function resetGame(preserveScore = false) {
   snake = [
     { x: 10, y: 10 },
     { x: 9, y: 10 },
@@ -46,9 +51,13 @@ function resetGame() {
   ];
   direction = { x: 1, y: 0 };
   queuedDirection = direction;
-  score = 0;
+  if (!preserveScore) {
+    score = 0;
+  }
+  foodsEaten = 0;
   placeFood();
   updateScore();
+  levelDisplay.textContent = String(level);
   draw();
 }
 
@@ -63,13 +72,48 @@ function updateScore() {
 
 function startGame() {
   clearInterval(timer);
+  level = 1;
+  pendingLevel = false;
   resetGame();
   isRunning = true;
   isPaused = false;
   overlay.classList.add("hidden");
   pauseButton.disabled = false;
   pauseButton.textContent = "Pause";
-  timer = setInterval(tick, tickRate);
+  timer = setInterval(tick, levelTickRates[level - 1]);
+}
+
+function advanceLevel() {
+  clearInterval(timer);
+  level = 2;
+  pendingLevel = false;
+  resetGame(true);
+  isRunning = true;
+  isPaused = false;
+  overlay.classList.add("hidden");
+  pauseButton.disabled = false;
+  pauseButton.textContent = "Pause";
+  timer = setInterval(tick, levelTickRates[level - 1]);
+}
+
+function completeLevel() {
+  clearInterval(timer);
+  isRunning = false;
+  pauseButton.disabled = true;
+
+  if (level === 1) {
+    pendingLevel = true;
+    overlayLabel.textContent = "Level 1 complete";
+    overlayTitle.textContent = "Level 2";
+    startButton.textContent = "Start level 2";
+  } else {
+    pendingLevel = false;
+    overlayLabel.textContent = `Final score // ${formatScore(score)}`;
+    overlayTitle.textContent = "You win!";
+    startButton.textContent = "Play again";
+  }
+
+  overlay.classList.remove("hidden");
 }
 
 function togglePause() {
@@ -121,8 +165,13 @@ function tick() {
 
   if (next.x === food.x && next.y === food.y) {
     score += 10;
+    foodsEaten += 1;
     updateScore();
-    placeFood();
+    if (foodsEaten >= levelTargets[level - 1]) {
+      completeLevel();
+    } else {
+      placeFood();
+    }
   } else {
     snake.pop();
   }
@@ -214,6 +263,8 @@ document.addEventListener("keydown", (event) => {
 startButton.addEventListener("click", () => {
   if (isPaused) {
     togglePause();
+  } else if (pendingLevel) {
+    advanceLevel();
   } else {
     startGame();
   }
