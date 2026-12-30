@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Snake</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ARCADE // 01</p>
+          <h1>Neon Snake</h1>
+        </div>
+        <div class="scoreboard" aria-live="polite">
+          <div>
+            <span>Score</span>
+            <strong id="score">000</strong>
+          </div>
+          <div>
+            <span>Best</span>
+            <strong id="best-score">000</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="game-card">
+        <canvas id="game" width="600" height="600" aria-label="Snake game board"></canvas>
+        <div id="overlay" class="overlay">
+          <p id="overlay-label" class="overlay-label">Ready?</p>
+          <h2 id="overlay-title">NEON SNAKE</h2>
+          <button id="start-button" type="button">Start game</button>
+        </div>
+      </section>
+
+      <footer>
+        <p>Use arrow keys or WASD</p>
+        <button id="pause-button" type="button" disabled>Pause</button>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
